@@ -10,6 +10,8 @@ from app.exceptions import LLMUnavailableError, LLMBadResponseError
 from app.routers.health import router as health_router
 from app.routers.generate import router as generate_router
 from app.routers.classify import router as classify_router
+from app.routers.usage import router as usage_router
+from app.routers.requests import router as requests_router
 
 
 logging.basicConfig(
@@ -88,3 +90,5 @@ async def llm_bad_response_handler(request: Request, exc: LLMBadResponseError):
 app.include_router(health_router)
 app.include_router(generate_router)
 app.include_router(classify_router)
+app.include_router(usage_router)
+app.include_router(requests_router)

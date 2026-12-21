@@ -1,3 +1,4 @@
+import hashlib
 from collections.abc import AsyncIterator
 
 import pytest
@@ -10,6 +11,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from app.config import settings
 from app.models import Base, LLMRequest
 from app.services.request_logger import record
 
@@ -82,3 +84,63 @@ async def test_record_failed_request(db_session: AsyncSession):
     assert saved_record.status == "error"
     assert saved_record.response is None
     assert saved_record.error == "Gemini provider unavailable"
+
+
+@pytest.mark.asyncio
+async def test_prompt_is_stored_when_logging_enabled(
+    db_session: AsyncSession,
+    monkeypatch,
+):
+    monkeypatch.setattr(settings, "log_prompts", True)
+
+    prompt = "Explain Python generators"
+
+    await record(
+        db_session,
+        request_id="privacy-enabled-123",
+        endpoint="/generate",
+        api_key_hash="test-hash",
+        model="gemini-2.5-flash",
+        prompt=prompt,
+    )
+
+    result = await db_session.execute(
+        select(LLMRequest).where(LLMRequest.request_id == "privacy-enabled-123")
+    )
+
+    saved_record = result.scalar_one()
+
+    assert saved_record.prompt == prompt
+    assert saved_record.prompt_hash is None
+    assert saved_record.prompt_length is None
+
+
+@pytest.mark.asyncio
+async def test_prompt_is_hashed_when_logging_disabled(
+    db_session: AsyncSession,
+    monkeypatch,
+):
+    monkeypatch.setattr(settings, "log_prompts", False)
+
+    prompt = "Explain Python generators"
+
+    expected_hash = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+
+    await record(
+        db_session,
+        request_id="privacy-disabled-123",
+        endpoint="/generate",
+        api_key_hash="test-hash",
+        model="gemini-2.5-flash",
+        prompt=prompt,
+    )
+
+    result = await db_session.execute(
+        select(LLMRequest).where(LLMRequest.request_id == "privacy-disabled-123")
+    )
+
+    saved_record = result.scalar_one()
+
+    assert saved_record.prompt is None
+    assert saved_record.prompt_hash == expected_hash
+    assert saved_record.prompt_length == len(prompt)

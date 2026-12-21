@@ -1,7 +1,7 @@
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
-
+from app.schemas import ClassifyResponse, GenerateResult
 from app.config import settings
 from app.exceptions import LLMUnavailableError, LLMBadResponseError
 from pydantic import ValidationError
@@ -14,7 +14,12 @@ class LLMClient:
         self.async_client = self.client.aio
         self.model = settings.gemini_model
 
-    async def generate(self, prompt: str, temperature: float = 0.7) -> str:
+    async def generate(
+        self,
+        prompt: str,
+        temperature: float = 0.7,
+    ) -> GenerateResult:
+
         try:
             response = await self.async_client.models.generate_content(
                 model=self.model,
@@ -28,8 +33,13 @@ class LLMClient:
         if not response.text:
             raise LLMBadResponseError("Gemini returned an empty response")
 
-        return response.text
+        usage = response.usage_metadata
 
+        return GenerateResult(
+            text=response.text,
+            input_tokens=usage.prompt_token_count if usage else 0,
+            output_tokens=usage.candidates_token_count if usage else 0,
+        )
 
     async def classify(self, text: str) -> ClassifyResponse:
         prompt = f"""

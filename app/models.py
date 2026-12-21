@@ -33,7 +33,17 @@ class LLMRequest(Base):
     api_key_hash: Mapped[str] = mapped_column(String(64), index=True)
 
     model: Mapped[str] = mapped_column(String(100))
-    prompt: Mapped[str] = mapped_column(Text)
+    prompt: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    prompt_hash: Mapped[str | None] = mapped_column(
+        String(64),
+        nullable=True,
+    )
+
+    prompt_length: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
     response: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     input_tokens: Mapped[int] = mapped_column(Integer, default=0)

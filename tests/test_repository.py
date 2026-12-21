@@ -1,42 +1,12 @@
-import pytest
-import pytest_asyncio
 import uuid
 
-from sqlalchemy.ext.asyncio import (
-    async_sessionmaker,
-    create_async_engine,
-)
-from collections.abc import AsyncIterator
+import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from app.models import LLMRequest, Base
-from app.repositories.request_repository import save_request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-DATABASE_URL = "sqlite+aiosqlite:///:memory:"
-
-engine = create_async_engine(DATABASE_URL)
-
-TestSessionLocal = async_sessionmaker(
-    engine,
-    expire_on_commit=False,
-)
-
-
-async def setup_database():
-    async with engine.begin() as connection:
-        await connection.run_sync(Base.metadata.create_all)
-
-
-@pytest_asyncio.fixture
-async def db_session() -> AsyncIterator[AsyncSession]:
-    await setup_database()
-
-    try:
-        async with TestSessionLocal() as session:
-            yield session
-    finally:
-        await engine.dispose()
+from app.models import LLMRequest
+from app.repositories.request_repository import save_request
 
 
 @pytest.mark.asyncio
@@ -114,7 +84,9 @@ async def test_save_request_rollback(db_session: AsyncSession):
         prompt="Second request",
         status="ok",
     )
+
     await save_request(db_session, record1)
+    db_session.expunge(record1)
 
     with pytest.raises(IntegrityError):
         await save_request(db_session, record2)
@@ -124,4 +96,5 @@ async def test_save_request_rollback(db_session: AsyncSession):
     )
 
     saved_record = result.scalar_one()
+
     assert saved_record.request_id == "request-1"
