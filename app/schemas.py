@@ -1,16 +1,10 @@
 from dataclasses import dataclass
-from decimal import Decimal
 from datetime import datetime
+from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
-
-
-class RequestHistoryItem(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    # Keep your existing fields below
 
 
 # Generate API schemas
@@ -47,6 +41,7 @@ class GenerateResult:
 # Request history API schemas
 class RequestHistoryItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     request_id: str
     endpoint: str

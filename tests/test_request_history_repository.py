@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 import pytest
@@ -23,7 +23,7 @@ async def test_get_request_history_returns_latest_records(
             api_key_hash=customer_a,
             model="fake-model",
             status="ok",
-            created_at=datetime(2026, 12, 18, 10, 0, tzinfo=timezone.utc),
+            created_at=datetime(2026, 12, 18, 10, 0, tzinfo=UTC),
         ),
         LLMRequest(
             id=UUID("00000000-0000-0000-0000-000000000002"),
@@ -32,7 +32,7 @@ async def test_get_request_history_returns_latest_records(
             api_key_hash=customer_a,
             model="fake-model",
             status="ok",
-            created_at=datetime(2026, 12, 19, 10, 0, tzinfo=timezone.utc),
+            created_at=datetime(2026, 12, 19, 10, 0, tzinfo=UTC),
         ),
         LLMRequest(
             id=UUID("00000000-0000-0000-0000-000000000003"),
@@ -41,7 +41,7 @@ async def test_get_request_history_returns_latest_records(
             api_key_hash=customer_a,
             model="fake-model",
             status="ok",
-            created_at=datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc),
+            created_at=datetime(2026, 12, 20, 10, 0, tzinfo=UTC),
         ),
         LLMRequest(
             id=UUID("00000000-0000-0000-0000-000000000004"),
@@ -50,7 +50,7 @@ async def test_get_request_history_returns_latest_records(
             api_key_hash=customer_b,
             model="fake-model",
             status="ok",
-            created_at=datetime(2026, 12, 21, 10, 0, tzinfo=timezone.utc),
+            created_at=datetime(2026, 12, 21, 10, 0, tzinfo=UTC),
         ),
     ]
 
@@ -76,7 +76,7 @@ async def test_get_request_history_returns_latest_records(
 async def test_get_request_history_cursor_with_same_timestamp(
     db_session: AsyncSession,
 ):
-    timestamp = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
+    timestamp = datetime(2026, 12, 20, 10, 0, tzinfo=UTC)
 
     records = [
         LLMRequest(

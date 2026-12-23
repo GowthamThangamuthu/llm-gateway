@@ -1,11 +1,14 @@
+import time
+from collections.abc import AsyncIterator
+
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
-from app.schemas import ClassifyResponse, GenerateResult
-from app.config import settings
-from app.exceptions import LLMUnavailableError, LLMBadResponseError
 from pydantic import ValidationError
-from app.schemas import ClassifyResponse
+
+from app.config import settings
+from app.exceptions import LLMBadResponseError, LLMUnavailableError
+from app.schemas import ClassifyResponse, GenerateResult
 
 
 class LLMClient:
@@ -40,6 +43,46 @@ class LLMClient:
             input_tokens=usage.prompt_token_count if usage else 0,
             output_tokens=usage.candidates_token_count if usage else 0,
         )
+
+    async def stream_generate(
+        self,
+        prompt: str,
+        temperature: float,
+        usage: dict[str, int],
+    ) -> AsyncIterator[str]:
+        """
+        Generate an LLM response progressively using Gemini streaming.
+        """
+
+        start_time = time.perf_counter()
+
+        try:
+            stream = await self.async_client.models.generate_content_stream(
+                model=self.model,
+                contents=prompt,
+                config=types.GenerateContentConfig(temperature=temperature),
+            )
+
+            async for chunk in stream:
+                # Capture token usage from the provider response.
+                if chunk.usage_metadata:
+                    usage["input_tokens"] = chunk.usage_metadata.prompt_token_count or 0
+                    usage["output_tokens"] = (
+                        chunk.usage_metadata.candidates_token_count or 0
+                    )
+                    usage["total_tokens"] = chunk.usage_metadata.total_token_count or 0
+
+                # Send only non-empty text chunks.
+                if chunk.text:
+                    yield chunk.text
+
+        except APIError as error:
+            raise LLMUnavailableError(
+                "Gemini service is temporarily unavailable."
+            ) from error
+
+        finally:
+            usage["latency_ms"] = int((time.perf_counter() - start_time) * 1000)
 
     async def classify(self, text: str) -> ClassifyResponse:
         prompt = f"""

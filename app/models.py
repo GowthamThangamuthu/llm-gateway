@@ -9,9 +9,9 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    Uuid,
     func,
 )
-from sqlalchemy import Uuid
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -52,7 +52,7 @@ class LLMRequest(Base):
 
     cost_usd: Mapped[Decimal] = mapped_column(
         Numeric(12, 6),
-        default=Decimal("0"),
+        default=Decimal(0),
     )
 
     status: Mapped[str] = mapped_column(String(20))

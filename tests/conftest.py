@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import (
 
 from app.models import Base
 
-
 DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
 engine = create_async_engine(DATABASE_URL)

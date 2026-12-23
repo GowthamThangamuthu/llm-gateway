@@ -6,13 +6,12 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.exceptions import LLMUnavailableError, LLMBadResponseError
-from app.routers.health import router as health_router
-from app.routers.generate import router as generate_router
+from app.exceptions import LLMBadResponseError, LLMUnavailableError
 from app.routers.classify import router as classify_router
-from app.routers.usage import router as usage_router
+from app.routers.generate import router as generate_router
+from app.routers.health import router as health_router
 from app.routers.requests import router as requests_router
-
+from app.routers.usage import router as usage_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -92,3 +91,4 @@ app.include_router(generate_router)
 app.include_router(classify_router)
 app.include_router(usage_router)
 app.include_router(requests_router)
+# Docker caching experiment - Day 13

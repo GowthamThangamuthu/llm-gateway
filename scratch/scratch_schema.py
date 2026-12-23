@@ -1,4 +1,5 @@
 from pydantic import ValidationError
+
 from app.schemas import LLMRequest, LLMResponse
 
 request = LLMRequest(prompt="Explain Python generators", temperature=0.7)

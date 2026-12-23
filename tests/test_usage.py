@@ -1,14 +1,12 @@
-import pytest
-import asyncio
-from fastapi.testclient import TestClient
 import hashlib
 from decimal import Decimal
 
 import httpx
-from app.models import LLMRequest
-from app.main import app
+import pytest
+from fastapi.testclient import TestClient
+
 from app.db import get_session
-from decimal import Decimal
+from app.main import app
 from app.models import LLMRequest
 
 API_HEADERS = {"X-API-Key": "client-key-123"}
@@ -66,9 +64,9 @@ def test_usage_invalid_api_key(override_db_session):
 @pytest.mark.asyncio
 async def test_usage_tenant_isolation(override_db_session, db_session):
     # Hash of the API key used in the HTTP request.
-    customer_a_hash = hashlib.sha256("client-key-123".encode()).hexdigest()
+    customer_a_hash = hashlib.sha256(b"client-key-123").hexdigest()
 
-    customer_b_hash = hashlib.sha256("another-customer-key".encode()).hexdigest()
+    customer_b_hash = hashlib.sha256(b"another-customer-key").hexdigest()
 
     records = [
         LLMRequest(

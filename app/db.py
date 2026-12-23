@@ -8,7 +8,6 @@ from sqlalchemy.ext.asyncio import (
 
 from app.config import settings
 
-
 engine = create_async_engine(
     settings.database_url,
     pool_size=5,

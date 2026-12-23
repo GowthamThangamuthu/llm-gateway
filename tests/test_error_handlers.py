@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
+from app.exceptions import LLMBadResponseError, LLMUnavailableError
 from app.main import app
-from app.exceptions import LLMUnavailableError, LLMBadResponseError
 
 
 async def raise_unavailable():

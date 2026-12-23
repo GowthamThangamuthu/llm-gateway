@@ -3,7 +3,6 @@ import time
 
 import httpx
 
-
 URL = "http://127.0.0.1:8000/generate"
 
 # Track active requests

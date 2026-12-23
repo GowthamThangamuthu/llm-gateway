@@ -1,5 +1,5 @@
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -26,7 +26,7 @@ def override_db_session(db_session):
 @pytest.fixture
 def customer_records(db_session):
     async def _create_records():
-        api_key_hash = hashlib.sha256("client-key-123".encode()).hexdigest()
+        api_key_hash = hashlib.sha256(b"client-key-123").hexdigest()
 
         records = [
             LLMRequest(
@@ -46,7 +46,7 @@ def customer_records(db_session):
                     18 + number,
                     10,
                     0,
-                    tzinfo=timezone.utc,
+                    tzinfo=UTC,
                 ),
             )
             for number in range(1, 4)

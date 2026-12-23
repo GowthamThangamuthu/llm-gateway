@@ -1,9 +1,8 @@
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 from app.config import settings
 
-
-MILLION = Decimal("1000000")
+MILLION = Decimal(1000000)
 COST_PRECISION = Decimal("0.000001")
 
 

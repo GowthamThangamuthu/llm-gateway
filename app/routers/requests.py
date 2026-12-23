@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import UTC
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,7 +17,7 @@ async def get_requests(
     limit: int = Query(default=20, ge=1, le=100),
     cursor: str | None = Query(default=None),
     api_key_hash: str = Depends(require_api_key),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = Depends(get_session),  # noqa: B008
 ):
     before_created_at = None
     before_id = None
@@ -50,7 +50,7 @@ async def get_requests(
         # SQLite may return timezone-naive timestamps.
         # Our application stores timestamps in UTC.
         if created_at.tzinfo is None:
-            created_at = created_at.replace(tzinfo=timezone.utc)
+            created_at = created_at.replace(tzinfo=UTC)
 
         next_cursor = encode_cursor(
             created_at=created_at,

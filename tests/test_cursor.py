@@ -1,9 +1,9 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 import pytest
 
-from app.utils.cursor import encode_cursor, decode_cursor
+from app.utils.cursor import decode_cursor, encode_cursor
 
 
 def test_encode_and_decode_cursor():
@@ -14,7 +14,7 @@ def test_encode_and_decode_cursor():
         10,
         30,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     record_id = UUID("00000000-0000-0000-0000-000000000001")

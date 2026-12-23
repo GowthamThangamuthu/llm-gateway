@@ -1,14 +1,11 @@
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
-
-from app.llm import LLMClient
-
 from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
-from app.exceptions import LLMBadResponseError
 
+from app.exceptions import LLMBadResponseError
+from app.llm import LLMClient
 from app.main import app
 from app.schemas import ClassifyResponse
 
